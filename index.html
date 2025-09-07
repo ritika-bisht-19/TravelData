@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NATPAC TravelData - Smart Trip Tracker</title>
+    <link rel="stylesheet" href="enhanced-ui.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+        <div class="header-content">
+            <div class="app-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-route"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>TravelData</h1>
+                    <span>by NATPAC</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="notification-btn" id="notificationBtn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">2</span>
+                </button>
+                <button class="theme-toggle-btn" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="profile-btn" id="profileBtn">
+                    <i class="fas fa-user-circle"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Consent Banner -->
+    <div id="consentBanner" class="consent-banner">
+        <div class="consent-content">
+            <div class="consent-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="consent-text">
+                <h3>Data Collection Consent</h3>
+                <p>NATPAC collects travel data for transportation planning. Your privacy is protected.</p>
+            </div>
+            <div class="consent-actions">
+                <button class="btn-consent accept" id="acceptConsent">Accept</button>
+                <button class="btn-consent decline" id="declineConsent">Decline</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        <!-- Dashboard View -->
+        <div id="dashboardView" class="view active">
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <button class="quick-action-btn primary" id="startTripBtn">
+                    <div class="action-icon">
+                        <i class="fas fa-play"></i>
+                    </div>
+                    <span>Start Trip</span>
+                </button>
+                <button class="quick-action-btn secondary" id="autoDetectBtn">
+                    <div class="action-icon">
+                        <i class="fas fa-location-arrow"></i>
+                    </div>
+                    <span>Auto Detect</span>
+                </button>
+            </div>
+
+            <!-- Current Trip Status -->
+            <div class="current-trip-card" id="currentTripCard" style="display: none;">
+                <div class="trip-status">
+                    <div class="status-indicator active"></div>
+                    <span>Trip in Progress</span>
+                </div>
+                <div class="trip-info">
+                    <h3 id="currentTripName">Current Trip</h3>
+                    <p id="currentTripDetails">Started at 10:30 AM</p>
+                </div>
+                <button class="end-trip-btn" id="endTripBtn">
+                    <i class="fas fa-stop"></i>
+                </button>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-overview">
+                <div class="stat-item">
+                    <div class="stat-icon trips">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <div class="stat-data">
+                        <span class="stat-number" id="totalTrips">0</span>
+                        <span class="stat-label">Total Trips</span>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon distance">
+                        <i class="fas fa-road"></i>
+                    </div>
+                    <div class="stat-data">
+                        <span class="stat-number" id="totalDistance">0</span>
+                        <span class="stat-label">km Traveled</span>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon modes">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="stat-data">
+                        <span class="stat-number" id="transportModes">0</span>
+                        <span class="stat-label">Transport Modes</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Trips -->
+            <div class="section">
+                <div class="section-header">
+                    <h2>Recent Trips</h2>
+                    <button class="view-all-btn" id="viewAllTrips">
+                        <span>View All</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div id="recentTripsList" class="recent-trips-list">
+                    <!-- Recent trips will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Trip Logging View -->
+        <div id="tripLoggingView" class="view">
+            <div class="view-header">
+                <button class="back-btn" id="backFromLogging">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Log Trip Details</h2>
+                <button class="save-btn" id="saveTripData">
+                    <i class="fas fa-check"></i>
+                </button>
+            </div>
+
+            <div class="trip-form-container">
+                <!-- Auto-detected Information -->
+                <div class="auto-detected-section">
+                    <div class="section-title">
+                        <i class="fas fa-magic"></i>
+                        <span>Auto-Detected Information</span>
+                    </div>
+                    <div class="detected-info">
+                        <div class="info-item">
+                            <span class="label">Current Location:</span>
+                            <span class="value" id="currentLocation">Detecting...</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Time:</span>
+                            <span class="value" id="currentTime">--:--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Detected Mode:</span>
+                            <span class="value" id="detectedMode">Analyzing...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manual Input Form -->
+                <form id="tripDataForm" class="trip-data-form">
+                    <div class="form-section">
+                        <h3>Trip Information</h3>
+                        
+                        <div class="input-group">
+                            <label for="tripNumber">Trip Number</label>
+                            <input type="number" id="tripNumber" name="tripNumber" placeholder="Auto-generated" readonly>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="origin">Origin</label>
+                            <input type="text" id="origin" name="origin" placeholder="Starting location" required>
+                            <button type="button" class="location-btn" id="detectOrigin">
+                                <i class="fas fa-crosshairs"></i>
+                            </button>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="destination">Destination</label>
+                            <input type="text" id="destination" name="destination" placeholder="Where are you going?" required>
+                            <button type="button" class="location-btn" id="detectDestination">
+                                <i class="fas fa-map-pin"></i>
+                            </button>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label for="startTime">Start Time</label>
+                                <input type="time" id="startTime" name="startTime" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="endTime">End Time</label>
+                                <input type="time" id="endTime" name="endTime">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="transportMode">Transport Mode</label>
+                            <div class="transport-modes">
+                                <button type="button" class="mode-btn" data-mode="walking">
+                                    <i class="fas fa-walking"></i>
+                                    <span>Walking</span>
+                                </button>
+                                <button type="button" class="mode-btn" data-mode="car">
+                                    <i class="fas fa-car"></i>
+                                    <span>Car</span>
+                                </button>
+                                <button type="button" class="mode-btn" data-mode="bus">
+                                    <i class="fas fa-bus"></i>
+                                    <span>Bus</span>
+                                </button>
+                                <button type="button" class="mode-btn" data-mode="train">
+                                    <i class="fas fa-train"></i>
+                                    <span>Train</span>
+                                </button>
+                                <button type="button" class="mode-btn" data-mode="bike">
+                                    <i class="fas fa-bicycle"></i>
+                                    <span>Bike</span>
+                                </button>
+                                <button type="button" class="mode-btn" data-mode="other">
+                                    <i class="fas fa-ellipsis-h"></i>
+                                    <span>Other</span>
+                                </button>
+                            </div>
+                            <input type="hidden" id="selectedMode" name="transportMode" required>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Travelers Information</h3>
+                        
+                        <div class="input-group">
+                            <label for="travelerCount">Number of Travelers</label>
+                            <div class="counter-input">
+                                <button type="button" class="counter-btn" id="decreaseTravelers">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <input type="number" id="travelerCount" name="travelerCount" value="1" min="1" max="20">
+                                <button type="button" class="counter-btn" id="increaseTravelers">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="travelerDetails">Traveler Details (Optional)</label>
+                            <textarea id="travelerDetails" name="travelerDetails" placeholder="Age groups, relationships, etc." rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Additional Information</h3>
+                        
+                        <div class="input-group">
+                            <label for="tripPurpose">Trip Purpose</label>
+                            <select id="tripPurpose" name="tripPurpose" required>
+                                <option value="">Select purpose</option>
+                                <option value="work">Work/Business</option>
+                                <option value="education">Education</option>
+                                <option value="shopping">Shopping</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="recreation">Recreation</option>
+                                <option value="social">Social/Family</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="notes">Additional Notes</label>
+                            <textarea id="notes" name="notes" placeholder="Any additional information about this trip..." rows="3"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Trip History View -->
+        <div id="tripHistoryView" class="view">
+            <div class="view-header">
+                <button class="back-btn" id="backFromHistory">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Trip History</h2>
+                <button class="filter-btn" id="filterTrips">
+                    <i class="fas fa-filter"></i>
+                </button>
+            </div>
+
+            <div class="filter-tabs">
+                <button class="filter-tab active" data-filter="all">All</button>
+                <button class="filter-tab" data-filter="today">Today</button>
+                <button class="filter-tab" data-filter="week">This Week</button>
+                <button class="filter-tab" data-filter="month">This Month</button>
+            </div>
+
+            <div id="tripHistoryList" class="trip-history-list">
+                <!-- Trip history items will be populated here -->
+            </div>
+        </div>
+
+        <!-- Settings View -->
+        <div id="settingsView" class="view">
+            <div class="view-header">
+                <button class="back-btn" id="backFromSettings">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Settings</h2>
+            </div>
+
+            <div class="settings-container">
+                <div class="settings-section">
+                    <h3>Privacy & Data</h3>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-title">Auto Location Detection</span>
+                            <span class="setting-desc">Automatically detect your location for trips</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="autoLocation" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-title">Data Sharing Consent</span>
+                            <span class="setting-desc">Share data with NATPAC for research</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="dataSharing" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Notifications</h3>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-title">Trip Reminders</span>
+                            <span class="setting-desc">Get reminded to log your trips</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="tripReminders" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>About</h3>
+                    <div class="setting-item clickable" id="aboutApp">
+                        <div class="setting-info">
+                            <span class="setting-title">About TravelData</span>
+                            <span class="setting-desc">Version 1.0.0 - NATPAC</span>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="setting-item clickable" id="privacyPolicy">
+                        <div class="setting-info">
+                            <span class="setting-title">Privacy Policy</span>
+                            <span class="setting-desc">How we handle your data</span>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-view="dashboard">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </button>
+        <button class="nav-item" data-view="tripHistory">
+            <i class="fas fa-history"></i>
+            <span>History</span>
+        </button>
+        <button class="nav-item" data-view="tripLogging">
+            <div class="add-trip-btn">
+                <i class="fas fa-plus"></i>
+            </div>
+        </button>
+        <button class="nav-item" data-view="analytics">
+            <i class="fas fa-chart-bar"></i>
+            <span>Analytics</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+        </button>
+    </nav>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading...</p>
+        </div>
+    </div>
+
+    <script src="mobile-script.js"></script>
+</body>
+</html>
